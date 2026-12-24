@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masala Box checkout</title>
+<style>
+  :root {
+    --paper: #f7f3ea;
+    --ink: #1d2340;
+    --muted: #5d6483;
+    --line: #cfc8b6;
+    --saffron: #e39a1f;
+    --ok: #1f7a4d;
+    --warn: #a63d2f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  main { width: min(440px, 100%); }
+  h1 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 2rem;
+    line-height: 1.15;
+    margin: 0 0 4px;
+  }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  form { border-top: 3px solid var(--ink); padding-top: 20px; }
+  label { display: block; font-weight: 600; margin: 0 0 14px; }
+  input, select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fffdf8;
+    color: var(--ink);
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--saffron);
+    outline-offset: 2px;
+  }
+  .actions { display: flex; gap: 12px; margin-top: 22px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .primary { background: var(--ink); color: var(--paper); border: 2px solid var(--ink); }
+  .secondary { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .status {
+    margin-top: 22px;
+    min-height: 3.2em;
+    padding: 12px 14px;
+    border-left: 4px solid var(--line);
+    color: var(--muted);
+  }
+  .status.ok { border-color: var(--ok); color: var(--ok); }
+  .status.warn { border-color: var(--warn); color: var(--warn); }
+  .build { margin-top: 28px; font-size: .8rem; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: transform .08s ease; }
+    button:active { transform: translateY(1px); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Masala Box</h1>
+  <p class="sub">Six spice blends, shipped to your door.</p>
+
+  <form id="checkout" novalidate>
+    <label>Full name
+      <input id="name" name="name" type="text" autocomplete="name">
+    </label>
+    <label>Email
+      <input id="email" name="email" type="email" autocomplete="email">
+    </label>
+    <label>Box size
+      <select id="size" name="size">
+        <option>Starter (6 blends)</option>
+        <option>Family (12 blends)</option>
+      </select>
+    </label>
+
+    <div class="actions" id="actions"></div>
+
+    <div id="status" class="status" role="status" aria-live="polite">Fill in your details to place an order.</div>
+  </form>
+
+  <p class="build" id="build"></p>
+</main>
+
+<script>
+  // Demo versions, picked with ?v=1|2|3
+  //   v1  baseline: the button the tests were written against.
+  //   v2  a harmless refactor: same button, same text, new id and class.
+  //   v3  a real bug: the Place order button no longer renders.
+  const version = new URLSearchParams(location.search).get('v') || '1';
+  const actions = document.getElementById('actions');
+  const status = document.getElementById('status');
+  const form = document.getElementById('checkout');
+
+  function setStatus(text, kind) {
+    status.textContent = text;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function addButton({ id, text, type, cls }) {
+    const b = document.createElement('button');
+    if (id) b.id = id;
+    b.type = type;
+    b.className = cls;
+    b.textContent = text;
+    actions.appendChild(b);
+    return b;
+  }
+
+  if (version === '1') {
+    addButton({ id: 'submit-btn', text: 'Place order', type: 'submit', cls: 'primary' });
+  } else if (version === '2') {
+    addButton({ id: 'place-order-btn', text: 'Place order', type: 'submit', cls: 'primary cta-main' });
+  }
+  // version 3: the primary button is missing (the regression)
+
+  const cancel = addButton({ id: 'cancel-btn', text: 'Cancel', type: 'button', cls: 'secondary' });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!name || !email) {
+      setStatus('Enter your name and email to place the order.', 'warn');
+      return;
+    }
+    setStatus('Order placed. Thank you, ' + name + '!', 'ok');
+  });
+
+  cancel.addEventListener('click', () => {
+    form.reset();
+    setStatus('Order cancelled.', 'warn');
+  });
+
+  document.getElementById('build').textContent = 'Demo build v' + version;
+</script>
+</body>
+</html>

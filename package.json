@@ -1,0 +1,17 @@
+{
+  "name": "self-healing-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo: good heal vs false heal vs governed heal, in Playwright",
+  "scripts": {
+    "serve": "node server.js",
+    "test": "playwright test",
+    "test:v1": "playwright test --project=app-v1 --headed",
+    "test:v2": "playwright test --project=app-v2 --headed",
+    "test:v3": "playwright test --project=app-v3 --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}
