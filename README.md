@@ -40,7 +40,7 @@ npm run test:v3        # raw fails, NAIVE PASSES (the problem), governed fails (
 npm run report         # HTML report; heals show up as annotations on each test
 ```
 
-For recording, tests run with `slowMo` of 350 ms. Run headed so viewers can see the browser:
+tests run with `slowMo` of 350 ms. Run headed so viewers can see the browser:
 
 ```bash
 npx playwright test --project=app-v3 --headed
@@ -57,10 +57,3 @@ The helpers in `helpers/healing.ts` are small stand-ins so the demo is determini
 To demo a real tool (for example Playwright's Healer agent), keep `01-baseline-no-healing.spec.ts`
 as the target, point your tool at app-v2 and app-v3, and compare what it does with the
 table above. Record whatever really happens; don't script it.
-
-## What to say on camera
-
-- v2 is what self-healing is for: cosmetic change, same behavior, correct repair.
-- v3 is a real defect. The naive healer clicked Cancel and weakened the assertion, so the
-  suite went green on a broken product.
-- Governed healing repairs *locators*, never *intent*. No match on role + name means fail.
